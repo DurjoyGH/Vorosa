@@ -1,0 +1,7 @@
+{
+  "name": "@napi-rs/canvas",
+  "version": "1.99.0",
+  "description": "Empty stand-in: YourGoal only extracts PDF text, so the native canvas (and its bundled Brotli decoder) is not installed.",
+  "main": "index.js",
+  "license": "MIT"
+}
