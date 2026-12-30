@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Room for text beside a picture: a large screen that is not held upright. */
+@custom-variant wide (@media (min-width: 64rem) and (min-aspect-ratio: 5/4));
+
 @theme inline {
   --font-sans: var(--font-anek), "Noto Sans Bengali", system-ui, sans-serif;
 }
@@ -19,6 +22,28 @@
   --color-amber-soft: #fdf0dc;
   --color-alert: #a4231b;
   --color-alert-soft: #fcebe9;
+
+  /* The first screen moves with CSS, from the first paint on; everything reached later uses Motion. */
+  --animate-rise: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-settle: settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-drop: drop 0.2s ease-out both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 1.75rem;
+    }
+  }
+  @keyframes settle {
+    from {
+      scale: 1.08;
+    }
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+  }
 }
 
 @layer base {
@@ -83,7 +108,7 @@
 }
 
 @utility shell {
-  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  @apply mx-auto w-full max-w-[max(112rem,88vw)] px-4 sm:px-6 lg:px-8 xl:px-10;
 }
 
 @utility field {
@@ -91,7 +116,7 @@
 }
 
 @utility btn {
-  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 text-base font-semibold transition-colors duration-150;
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 text-base font-semibold transition-[color,background-color,scale] duration-150 active:scale-97;
 }
 
 @utility btn-primary {
@@ -102,11 +127,25 @@
   @apply btn border border-line bg-card text-brand hover:bg-brand-soft;
 }
 
+/* A card that is one big link lifts a little under the pointer. */
+@utility lift {
+  @apply transition-[translate,box-shadow,border-color,background-color] duration-200 hover:-translate-y-1 hover:border-brand hover:shadow-lg hover:shadow-brand-deep/10;
+}
+
+/* Paper cannot be scrolled: print also what has not been scrolled to. */
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

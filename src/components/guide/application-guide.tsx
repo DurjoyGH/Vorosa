@@ -8,7 +8,7 @@ import type { Fact, FeeTier, GuideState, ImageSize, ListedItem, StepKind } from 
 import { bnDate, bnDigits, bnNumber, bnTime, deadlineLabel } from "@/lib/format";
 import type { PublicJobWithGuide } from "@/lib/jobs/queries";
 import { SOURCE_NAME, SOURCE_URL } from "@/lib/site";
-import { Fold, PageLink, Unconfirmed } from "./parts";
+import { Fold, ImageFrame, PageLink, Unconfirmed } from "./parts";
 import { CheckItem, Progress } from "./progress";
 
 const STATE_LOOK: Record<GuideState, { icon: typeof BadgeCheck; tone: string }> = {
@@ -42,9 +42,7 @@ function ImageCard({ title, size, maxKb, format, circular }: { title: string; si
       <h4 className="text-lg font-bold">{title}</h4>
       <div className="my-3 flex h-28 items-center justify-center rounded-lg bg-paper" aria-hidden="true">
         {size?.value ? (
-          <div className="flex items-center justify-center rounded border-2 border-dashed border-brand bg-card text-sm font-semibold text-brand" style={{ aspectRatio: `${size.value.width} / ${size.value.height}`, width: size.value.width > size.value.height * 1.5 ? "85%" : undefined, height: size.value.width > size.value.height * 1.5 ? undefined : "85%" }}>
-            {bnDigits(size.value.width)} × {bnDigits(size.value.height)}
-          </div>
+          <ImageFrame size={size.value} />
         ) : (
           <CircleAlert className="size-8 text-amber" />
         )}

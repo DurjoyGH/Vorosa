@@ -7,6 +7,8 @@ const shape = {
   q: z.preprocess(first, z.string().trim().max(100).default("")),
   /** Closing within this many days. */
   deadline: z.preprocess(blankToUndefined, z.enum(["3", "7", "15", "30"]).optional()),
+  /** Published within this many days, or announced for a coming day. */
+  published: z.preprocess(blankToUndefined, z.enum(["7", "30"]).optional()),
   education: z.preprocess(blankToUndefined, z.enum(["class8", "ssc", "hsc"]).optional()),
   location: z.preprocess(blankToUndefined, z.string().trim().max(80).optional()),
   sort: z.preprocess(blankToUndefined, z.enum(["latest", "deadline"]).default("latest")),

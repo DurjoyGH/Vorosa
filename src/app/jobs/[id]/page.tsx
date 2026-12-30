@@ -63,7 +63,7 @@ export default async function JobPage({ params }: Props) {
         <ArrowLeft className="size-5" aria-hidden="true" /> সব চাকরি
       </Link>
 
-      <div className="mt-2 grid items-start gap-8 lg:grid-cols-[1fr_20rem]">
+      <div className="mt-2 grid items-start gap-8 lg:grid-cols-[1fr_20rem] 2xl:grid-cols-[1fr_24rem]">
         <div className="min-w-0">
           <header>
             <div className="flex flex-wrap gap-2">

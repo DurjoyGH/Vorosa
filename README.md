@@ -10,7 +10,7 @@
 
 ## Tech stack
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Lucide, MongoDB with the official Node.js driver, Zod, PDF.js, Tesseract.js (Bengali and English OCR), Vitest. Requires **Node.js 22.24 or newer** (a requirement of MongoDB driver 8).
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Motion (Framer Motion), Lucide, MongoDB with the official Node.js driver, Zod, PDF.js, Tesseract.js (Bengali and English OCR), Vitest. Requires **Node.js 22.24 or newer** (a requirement of MongoDB driver 8).
 
 ## How it works
 
@@ -163,7 +163,7 @@ Responses are `{ success: true, data, meta? }` or `{ success: false, error: { co
 
 | Endpoint | Notes |
 | --- | --- |
-| `GET /api/jobs` | `q`, `education` (`class8`, `ssc`, `hsc`), `deadline` (closing within `3`, `7`, `15`, `30` days), `location`, `sort` (`latest`, `deadline`), `page`, `limit` (up to 50) |
+| `GET /api/jobs` | `q`, `education` (`class8`, `ssc`, `hsc`), `deadline` (closing within `3`, `7`, `15`, `30` days), `published` (within `7` or `30` days), `location`, `sort` (`latest`, `deadline`), `page`, `limit` (up to 50) |
 | `GET /api/jobs/:id` | One verified job, with its application guide in `guide` (or `null`) |
 | `GET /api/jobs/stats` | Counts |
 | `POST /api/cron/collect` | Needs `Authorization: Bearer <CRON_SECRET>`. `meta.remaining` (jobs, scans and guides) above 0 means call again to continue. `409` means a run is already active. |

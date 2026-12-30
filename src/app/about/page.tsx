@@ -77,5 +77,17 @@ const sections: TextSection[] = [
 ];
 
 export default function AboutPage() {
-  return <TextPage title="আমাদের সম্পর্কে" lead={TAGLINE} sections={sections} />;
+  return (
+    <TextPage
+      title="আমাদের সম্পর্কে"
+      lead={TAGLINE}
+      summary={[
+        "এইচএসসি বা তার কম যোগ্যতায় আবেদন করা যায়, এমন সরকারি চাকরি এক জায়গায়।",
+        "যোগ্যতা মূল বিজ্ঞপ্তির সঙ্গে মেলানো হয়। নিশ্চিত না হলে পদটি দেখানো হয় না।",
+        "প্রতিটি চাকরির সঙ্গে সহজ বাংলায় আবেদনের নিয়ম।",
+        `${SITE_NAME} সরকারি ওয়েবসাইট নয়, আর এখানে আবেদনের জন্য কোনো টাকা নেওয়া হয় না।`,
+      ]}
+      sections={sections}
+    />
+  );
 }

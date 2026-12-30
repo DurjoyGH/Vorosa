@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
-import { bnNumber } from "@/lib/format";
+import type { ImageSize } from "@/lib/application-guide/types";
+import { bnDigits, bnNumber } from "@/lib/format";
 
 /** Opens the circular at the page an instruction was read from. */
 export function PageLink({ url, page }: { url: string | null; page: number }) {
@@ -12,6 +13,16 @@ export function PageLink({ url, page }: { url: string | null; page: number }) {
       {text}
       <span className="sr-only"> (নতুন ট্যাবে খুলবে)</span>
     </a>
+  );
+}
+
+/** An image's frame, drawn in its real proportions inside a box of fixed height. */
+export function ImageFrame({ size: { width, height } }: { size: ImageSize }) {
+  const wide = width > height * 1.5;
+  return (
+    <div className="flex items-center justify-center rounded border-2 border-dashed border-brand bg-card text-sm font-semibold text-brand" style={{ aspectRatio: `${width} / ${height}`, [wide ? "width" : "height"]: "85%" }}>
+      {bnDigits(width)} × {bnDigits(height)}
+    </div>
   );
 }
 

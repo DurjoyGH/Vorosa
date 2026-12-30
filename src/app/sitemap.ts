@@ -8,7 +8,7 @@ const MAX_PAGES = 20;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const entries: MetadataRoute.Sitemap = [{ url: base, changeFrequency: "daily" }, { url: `${base}/jobs`, changeFrequency: "daily" }, ...["about", "contact", "privacy", "terms"].map((page) => ({ url: `${base}/${page}` }))];
+  const entries: MetadataRoute.Sitemap = [{ url: base, changeFrequency: "daily" }, { url: `${base}/jobs`, changeFrequency: "daily" }, ...["about", "faq", "contact", "privacy", "terms"].map((page) => ({ url: `${base}/${page}` }))];
   // Next.js uses thrown values to mark this route dynamic, so only database errors are handled here.
   for (let page = 1; page <= MAX_PAGES; page++) {
     const result = await loadJobs(parseJobQuery({ limit: "50", page: String(page) })).catch((error: unknown) => {

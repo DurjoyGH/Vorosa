@@ -8,7 +8,7 @@ import type { InstructionPage, ReadLine } from "@/lib/application-guide/types";
 import type { SourceAdapter } from "@/lib/collectors";
 import { normalizeListing } from "@/lib/collectors/teletalk/normalize";
 import { collections, ensureIndexes } from "@/lib/db/collections";
-import { getPublicJob, getPublicJobWithGuide, listPublicJobs } from "@/lib/jobs/queries";
+import { getExampleGuide, getPublicJob, getPublicJobWithGuide, listPublicJobs } from "@/lib/jobs/queries";
 import { parseJobQuery } from "@/lib/jobs/query-params";
 import type { ScanReader } from "@/lib/ocr/read-scans";
 import { runCollection } from "@/lib/scheduler/collect";
@@ -158,6 +158,16 @@ describe("application guides", () => {
     expect(guide).toBeNull();
     expect(job).toEqual(await getPublicJob(db, id));
     expect((await listPublicJobs(db, parseJobQuery({}), NOW)).jobs[0]).not.toHaveProperty("guide");
+  });
+
+  it("offers a fully verified guide of an open post as the example, and none otherwise", async () => {
+    expect(await getExampleGuide(db, NOW)).toBeNull();
+    const post = listing(7, "ওয়েল্ডার", "2", "https://gsb.teletalk.com.bd/", "2027-01-06T11:00:00.000Z");
+    await run(adapterFor([post], gsb), instructionReader().reader);
+    expect(await getExampleGuide(db, NOW)).toMatchObject({ id: await idOf(7), guide: { state: "verified" } });
+    expect(await getExampleGuide(db, later(24 * 30))).toBeNull();
+    await collections(db).circulars.updateMany({}, { $set: { "guide.state": "partially_verified" } });
+    expect(await getExampleGuide(db, NOW)).toBeNull();
   });
 
   it("leaves circulars without an eligible post alone", async () => {

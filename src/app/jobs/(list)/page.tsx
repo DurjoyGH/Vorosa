@@ -2,7 +2,8 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { JobFilters } from "@/components/job-filters";
+import { JobsFrame } from "@/app/jobs/(list)/frame";
+import { JobFilters, LocationFilter } from "@/components/job-filters";
 import { JobList, JobListSkeleton } from "@/components/job-row";
 import { Message } from "@/components/message";
 import { loadJobs, loadLocations } from "@/lib/data";
@@ -32,7 +33,7 @@ function pageHref(query: JobQuery, page: number): string {
 async function Results({ query }: { query: JobQuery }) {
   const { jobs, total, page, totalPages } = await loadJobs(query);
   if (jobs.length === 0) {
-    const filtered = query.q || query.deadline || query.education || query.location || page > 1;
+    const filtered = query.q || query.deadline || query.published || query.education || query.location || page > 1;
     return (
       <Message
         title={filtered ? "মিল আছে এমন চাকরি পাওয়া যায়নি" : "এই মুহূর্তে যাচাই করা কোনো চাকরি নেই"}
@@ -77,26 +78,26 @@ async function Results({ query }: { query: JobQuery }) {
   );
 }
 
-async function Filters() {
-  return <JobFilters locations={await loadLocations()} />;
+async function Locations() {
+  return <LocationFilter locations={await loadLocations()} />;
 }
 
 export default async function JobsPage({ searchParams }: Props) {
   const query = parseJobQuery(await searchParams);
   return (
-    <div className="shell pt-8">
-      <h1 className="text-3xl font-bold">সরকারি চাকরি</h1>
-      <p className="mt-1 text-muted">সর্বোচ্চ এইচএসসি যোগ্যতায় আবেদন করা যায়, এমন চলমান পদ।</p>
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[18rem_1fr]">
-        <Suspense fallback={<div className="h-96 rounded-xl border border-line bg-card" aria-hidden="true" />}>
-          <Filters />
-        </Suspense>
-        <div className="min-w-0">
-          <Suspense key={JSON.stringify(query)} fallback={<JobListSkeleton />}>
-            <Results query={query} />
+    <JobsFrame
+      filters={
+        <JobFilters>
+          {/* No skeleton: this filter exists only when some job names a place. */}
+          <Suspense fallback={null}>
+            <Locations />
           </Suspense>
-        </div>
-      </div>
-    </div>
+        </JobFilters>
+      }
+    >
+      <Suspense key={JSON.stringify(query)} fallback={<JobListSkeleton />}>
+        <Results query={query} />
+      </Suspense>
+    </JobsFrame>
   );
 }

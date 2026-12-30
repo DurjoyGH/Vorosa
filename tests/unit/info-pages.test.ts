@@ -18,6 +18,10 @@ describe("information pages", () => {
     for (const [, id] of markup.matchAll(/href="#([^"]+)"/g)) expect(markup).toContain(`id="${id}"`);
   });
 
+  it.each([["about", AboutPage], ["privacy", PrivacyPage], ["terms", TermsPage]])("%s begins with a short version", (_, page) => {
+    expect(html(page)).toMatch(/<h2 id="summary"[^>]*>সংক্ষেপে<\/h2><ul[^>]*>(<li>[^<]+<\/li>){3,}/);
+  });
+
   it("privacy policy states what is kept, for how long, and that ticks stay in the browser", () => {
     const markup = html(PrivacyPage);
     for (const part of ["ইমেইল বা মোবাইল নম্বর", "১ বছর", "ব্রাউজারে", "কুকি", "আইপি", "/contact"]) expect(markup).toContain(part);

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anek_Bangla } from "next/font/google";
 import type { ReactNode } from "react";
+import { MotionProvider } from "@/components/motion/provider";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { DESCRIPTION, SITE_NAME, siteUrl, TAGLINE } from "@/lib/site";
 import "./globals.css";
@@ -25,11 +26,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#main" className="sr-only z-10 rounded-lg bg-brand px-4 py-3 text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
           মূল অংশে যান
         </a>
-        <SiteHeader />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        <MotionProvider>
+          <SiteHeader />
+          <main id="main" className="flex-1 pb-16">
+            {children}
+          </main>
+          <SiteFooter />
+        </MotionProvider>
       </body>
     </html>
   );

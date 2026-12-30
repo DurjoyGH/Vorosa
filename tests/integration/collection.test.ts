@@ -209,4 +209,14 @@ describe("public queries", () => {
   it("counts from stored data", async () => {
     expect(await getJobStats(db, NOW)).toMatchObject({ totalEligible: 2, openEligible: 2, underReview: 0 });
   });
+  it("shows the same numbers on the landing page as in the lists it links to", async () => {
+    const { jobs } = collections(db);
+    await jobs.updateOne({ title: "Driver" }, { $set: { publishedAt: later(48) } }); // Announced, applications not open yet.
+    const stats = await getJobStats(db, NOW);
+    expect(stats).toMatchObject({ openEligible: 2, applyingNow: 1, byEducation: { hsc: 0, ssc: 1, class8: 1 }, publishedThisWeek: 1, closingThisWeek: 1 });
+    expect((await listPublicJobs(db, query({ published: "7" }), NOW)).total).toBe(stats.publishedThisWeek);
+    expect((await listPublicJobs(db, query({ published: "30" }), NOW)).total).toBe(2);
+    expect((await listPublicJobs(db, query({ deadline: "7" }), NOW)).total).toBe(stats.closingThisWeek);
+    for (const level of ["hsc", "ssc", "class8"] as const) expect((await listPublicJobs(db, query({ education: level }), NOW)).total).toBe(stats.byEducation[level]);
+  });
 });

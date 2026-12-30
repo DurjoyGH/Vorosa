@@ -1,5 +1,7 @@
 import { ScanText } from "lucide-react";
 import Link from "next/link";
+import { Reveal } from "@/components/motion/reveal";
+import { LoadingNote, Skeleton } from "@/components/skeleton";
 import { applicationState, type ApplicationState } from "@/lib/dates";
 import { bnDate, bnNumber, deadlineLabel, EDUCATION_LABEL } from "@/lib/format";
 import type { PublicJob } from "@/lib/jobs/queries";
@@ -38,13 +40,13 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** One line of the jobs list, laid out like a circular: the post on the left, its deadline on the right. */
+/** One job of the jobs list, laid out like a circular: the post on the left, its deadline on the right. */
 export function JobRow({ job, now, headingLevel: Heading = "h3" }: { job: PublicJob; now: Date; headingLevel?: "h2" | "h3" }) {
   const deadline = date(job.deadline);
   const published = date(job.publishedAt);
   const urgent = stateOf(job, now) === "closing_soon";
   return (
-    <li className="group relative grid gap-3 p-4 transition-colors hover:bg-brand-soft/50 sm:grid-cols-[1fr_11rem] sm:gap-6 sm:p-5">
+    <Reveal as="li" className="group relative grid gap-3 rounded-xl border border-line bg-card p-4 lift sm:grid-cols-[1fr_11rem] sm:gap-6 sm:p-5">
       <div className="min-w-0">
         <Heading className="text-xl font-semibold">
           <Link href={`/jobs/${job.id}`} className="group-hover:text-brand after:absolute after:inset-0">
@@ -76,13 +78,15 @@ export function JobRow({ job, now, headingLevel: Heading = "h3" }: { job: Public
           {job.scanDerived && <ScanBadge />}
         </div>
       </div>
-    </li>
+    </Reveal>
   );
 }
 
+const list = "grid gap-3 min-[106rem]:grid-cols-2";
+
 export function JobList({ jobs, now, headingLevel }: { jobs: PublicJob[]; now: Date; headingLevel?: "h2" | "h3" }) {
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
+    <ul className={list}>
       {jobs.map((job) => (
         <JobRow key={job.id} job={job} now={now} headingLevel={headingLevel} />
       ))}
@@ -90,17 +94,29 @@ export function JobList({ jobs, now, headingLevel }: { jobs: PublicJob[]; now: D
   );
 }
 
-export function JobListSkeleton({ rows = 5 }: { rows?: number }) {
+export function JobListSkeleton({ rows = 6 }: { rows?: number }) {
   return (
-    <div role="status" className="divide-y divide-line rounded-xl border border-line bg-card">
-      <span className="sr-only">চাকরির তালিকা লোড হচ্ছে</span>
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="h-40 animate-pulse space-y-3 p-5 sm:h-36" aria-hidden="true">
-          <div className="h-6 w-1/2 rounded bg-line" />
-          <div className="h-4 w-1/3 rounded bg-line/70" />
-          <div className="h-4 w-2/3 rounded bg-line/70" />
+    <>
+      <LoadingNote>চাকরির তালিকা লোড হচ্ছে</LoadingNote>
+      <div aria-hidden="true">
+        <Skeleton className="mb-3.5 h-5 w-40" />
+        <div className={list}>
+          {Array.from({ length: rows }, (_, i) => (
+            <div key={i} className="grid h-48 content-start gap-4 rounded-xl border border-line bg-card p-4 sm:h-38 sm:grid-cols-[1fr_11rem] sm:gap-6 sm:p-5">
+              <div>
+                <Skeleton className="mt-1 h-5 w-1/2" />
+                <Skeleton className="mt-2.5 h-4 w-1/3" />
+                <Skeleton className="mt-3 h-4 w-2/5" />
+                <Skeleton className="mt-3 h-4 w-4/5" />
+              </div>
+              <div className="flex justify-between gap-2 sm:flex-col sm:items-end sm:justify-start">
+                <Skeleton className="h-5 w-24" />
+                <Skeleton className="h-6 w-28" />
+              </div>
+            </div>
+          ))}
         </div>
-      ))}
-    </div>
+      </div>
+    </>
   );
 }

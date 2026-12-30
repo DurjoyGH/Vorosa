@@ -73,6 +73,10 @@ const verified: Filter<JobDoc> = { eligibilityStatus: "eligible", duplicateOf: n
 /** Checks the deadline itself too, so a job disappears on time even between collection runs. */
 const open = (now: Date): Filter<JobDoc> => ({ status: "active", $or: [{ deadline: null }, { deadline: { $gte: now } }] });
 
+const DAY_MS = 86_400_000;
+const closingWithin = (days: number, now: Date): Filter<JobDoc> => ({ deadline: { $gte: now, $lte: new Date(now.getTime() + days * DAY_MS) } });
+const publishedWithin = (days: number, now: Date): Filter<JobDoc> => ({ publishedAt: { $gte: new Date(now.getTime() - days * DAY_MS) } });
+
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function searchFilter(q: string): Filter<JobDoc>[] {
@@ -92,9 +96,8 @@ export interface JobPage {
 
 export async function listPublicJobs(db: Db, query: JobQuery, now = new Date()): Promise<JobPage> {
   const conditions: Filter<JobDoc>[] = [verified, open(now), ...searchFilter(query.q)];
-  if (query.deadline) {
-    conditions.push({ deadline: { $gte: now, $lte: new Date(now.getTime() + Number(query.deadline) * 86_400_000) } });
-  }
+  if (query.deadline) conditions.push(closingWithin(Number(query.deadline), now));
+  if (query.published) conditions.push(publishedWithin(Number(query.published), now));
   if (query.education) conditions.push({ minimumEducation: query.education });
   if (query.location) conditions.push({ location: query.location });
   const filter: Filter<JobDoc> = { $and: conditions };
@@ -131,6 +134,23 @@ export async function getPublicJobWithGuide(db: Db, id: string): Promise<PublicJ
   return { ...toPublicJob(job), guide: circular?.guide ? guideForJob(circular.guide, post) : null };
 }
 
+const EXAMPLE_CANDIDATES = 30;
+
+/** An open post whose guide is verified in every part, to show visitors what a guide looks like. */
+export async function getExampleGuide(db: Db, now = new Date()): Promise<PublicJobWithGuide | null> {
+  const { jobs, circulars } = collections(db);
+  // The latest deadline first, so that the example stays the same for as long as possible.
+  const posts = await jobs.find({ $and: [verified, open(now), { circularUrl: { $ne: null } }] }).sort({ deadline: -1, _id: -1 }).limit(EXAMPLE_CANDIDATES).toArray();
+  const urls = [...new Set(posts.map((p) => p.circularUrl!))];
+  const ready = new Set((await circulars.find({ urls: { $in: urls }, "guide.state": "verified" }, { projection: { urls: 1 } }).toArray()).flatMap((c) => c.urls));
+  for (const post of posts) {
+    if (!ready.has(post.circularUrl!)) continue;
+    const job = await getPublicJobWithGuide(db, post._id.toHexString());
+    if (job?.guide?.state === "verified") return job;
+  }
+  return null;
+}
+
 /** Locations the source really supplied; empty means the filter is not offered. */
 export async function listLocations(db: Db, now = new Date()): Promise<string[]> {
   const values = await collections(db).jobs.distinct("location", { $and: [verified, open(now), { location: { $ne: null } }] });
@@ -143,6 +163,12 @@ export interface JobStats {
   openEligible: number;
   openVacancies: number;
   recentlyAdded: number;
+  /** Open jobs whose application period has already begun. */
+  applyingNow: number;
+  publishedThisWeek: number;
+  closingThisWeek: number;
+  /** Open jobs by the lowest education they ask for. */
+  byEducation: Record<"hsc" | "ssc" | "class8", number>;
   /** Open jobs whose circular could not be verified automatically. */
   underReview: number;
   lastCollectedAt: string | null;
@@ -150,18 +176,26 @@ export interface JobStats {
 
 export async function getJobStats(db: Db, now = new Date()): Promise<JobStats> {
   const { jobs, logs } = collections(db);
-  const weekAgo = new Date(now.getTime() - 7 * 86_400_000);
+  const weekAgo = new Date(now.getTime() - 7 * DAY_MS);
   const openVerified: Filter<JobDoc> = { $and: [verified, open(now)] };
-  const [totalEligible, openEligible, recentlyAdded, underReview, vacancies, lastRun] = await Promise.all([
+  const asking = (level: EducationLevel) => jobs.countDocuments({ $and: [openVerified, { minimumEducation: level }] });
+  const [totalEligible, openEligible, recentlyAdded, applyingNow, publishedThisWeek, closingThisWeek, hsc, ssc, class8, underReview, vacancies, lastRun] = await Promise.all([
     jobs.countDocuments(verified),
     jobs.countDocuments(openVerified),
     jobs.countDocuments({ $and: [openVerified, { collectedAt: { $gte: weekAgo } }] }),
+    jobs.countDocuments({ $and: [openVerified, { $or: [{ publishedAt: null }, { publishedAt: { $lte: now } }] }] }),
+    jobs.countDocuments({ $and: [openVerified, publishedWithin(7, now)] }),
+    jobs.countDocuments({ $and: [openVerified, closingWithin(7, now)] }),
+    asking("hsc"),
+    asking("ssc"),
+    asking("class8"),
     jobs.countDocuments({ $and: [{ eligibilityStatus: "needs_review" }, open(now)] }),
     jobs.aggregate<{ sum: number }>([{ $match: openVerified }, { $group: { _id: null, sum: { $sum: "$vacancy" } } }]).toArray(),
     logs.find({ status: { $in: ["success", "partial"] } }).sort({ startedAt: -1 }).limit(1).next(),
   ]);
   return {
-    totalEligible, openEligible, recentlyAdded, underReview,
+    totalEligible, openEligible, recentlyAdded, applyingNow, publishedThisWeek, closingThisWeek, underReview,
+    byEducation: { hsc, ssc, class8 },
     openVacancies: vacancies[0]?.sum ?? 0,
     lastCollectedAt: lastRun?.completedAt?.toISOString() ?? null,
   };

@@ -20,7 +20,7 @@ export default function ContactPage() {
     <div className="shell pt-8">
       <h1 className="text-3xl font-bold sm:text-4xl">যোগাযোগ</h1>
       <p className="mt-2 max-w-2xl text-lg text-muted">ভুল তথ্য জানাতে, পরামর্শ দিতে বা কিছু জিজ্ঞেস করতে আমাদের লিখুন।</p>
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:gap-12">
         <ContactForm />
         <aside aria-label="লেখার আগে" className="space-y-6">
           {NOTES.map(({ icon: Icon, title, text }) => (
