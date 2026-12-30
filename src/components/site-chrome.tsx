@@ -6,22 +6,32 @@ import { SITE_NAME, SOURCE_NAME, SOURCE_URL, TAGLINE } from "@/lib/site";
 export function SiteHeader() {
   return (
     <header className="border-b border-line bg-card">
-      <div className="shell flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="shrink-0" aria-label={`${SITE_NAME}, প্রথম পাতা`}>
+      <div className="shell flex h-16 items-center justify-between gap-2 sm:gap-4">
+        <Link href="/" className="flex min-h-11 shrink-0 items-center" aria-label={`${SITE_NAME}, প্রথম পাতা`}>
           <Logo />
         </Link>
-        <nav aria-label="প্রধান মেনু" className="flex items-center gap-1 text-base font-medium">
-          <Link href="/jobs" className="flex min-h-11 items-center rounded-lg px-3 hover:bg-brand-soft">
+        <nav aria-label="প্রধান মেনু" className="flex items-center text-base font-medium sm:gap-1">
+          <Link href="/jobs" className="flex min-h-11 items-center rounded-lg px-2 hover:bg-brand-soft sm:px-3">
             সব চাকরি
           </Link>
           <Link href="/#verification" className="hidden min-h-11 items-center rounded-lg px-3 hover:bg-brand-soft sm:flex">
             যেভাবে যাচাই হয়
+          </Link>
+          <Link href="/contact" className="flex min-h-11 items-center rounded-lg px-2 hover:bg-brand-soft sm:px-3">
+            যোগাযোগ
           </Link>
         </nav>
       </div>
     </header>
   );
 }
+
+const FOOTER_LINKS = [
+  ["/about", "আমাদের সম্পর্কে"],
+  ["/contact", "যোগাযোগ"],
+  ["/privacy", "গোপনীয়তা নীতি"],
+  ["/terms", "ব্যবহারের শর্তাবলি"],
+] as const;
 
 export function SiteFooter() {
   return (
@@ -44,6 +54,17 @@ export function SiteFooter() {
           </p>
         </div>
       </div>
+      <nav aria-label="সাইটের তথ্য" className="shell border-t border-line py-3">
+        <ul className="grid grid-cols-2 sm:flex sm:flex-wrap sm:gap-x-6">
+          {FOOTER_LINKS.map(([href, text]) => (
+            <li key={href}>
+              <Link href={href} className="flex min-h-11 items-center font-medium text-brand underline-offset-4 hover:underline">
+                {text}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </footer>
   );
 }

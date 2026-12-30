@@ -47,6 +47,39 @@
   button:not(:disabled) {
     cursor: pointer;
   }
+
+  /* Scrollbars in brand colours. Touch devices keep their own thin overlay bars. */
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 14px;
+      height: 14px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: var(--color-brand-soft);
+    }
+    ::-webkit-scrollbar-thumb {
+      min-height: 48px;
+      border: 3px solid var(--color-brand-soft);
+      border-radius: 999px;
+      background: var(--color-brand);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--color-brand-deep);
+    }
+    [role="listbox"]::-webkit-scrollbar {
+      width: 10px;
+    }
+    [role="listbox"]::-webkit-scrollbar-track {
+      border-radius: 999px;
+    }
+  }
+  /* Firefox. Browsers that know both would ignore the rounded design above if this applied to them. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-color: var(--color-brand) var(--color-brand-soft);
+    }
+  }
 }
 
 @utility shell {

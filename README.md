@@ -83,6 +83,10 @@ The checklist's ticks are kept in the visitor's own browser. The site never asks
 
 **Runs are bounded and resumable.** Unfinished jobs stay in a queue in MongoDB, scans and guides are saved page by page, a lock prevents overlapping runs, failed jobs retry with a growing delay, and details are rechecked daily.
 
+**Contact form** (`/contact`). Messages are validated on the server and saved in MongoDB; nothing is e-mailed, so look at `npm run messages` regularly. One sender can send 8 messages an hour and all senders together 100. The sender's address is taken from the last entry of `X-Forwarded-For`, which the host or proxy adds.
+
+The privacy policy (`src/app/privacy/page.tsx`) describes exactly what the code does: no cookies, no analytics, messages kept for one year. If you add analytics, ads, e-mail delivery or another storage period, change the policy and its date in the same step.
+
 ### Collections
 
 | Collection | Contents | Indexes |
@@ -92,6 +96,8 @@ The checklist's ticks are kept in the visitor's own browser. The site never asks
 | `circular_texts` | Page text of circulars, from which guides are built. `_id` is the circular's id. | `_id` |
 | `collection_logs` | One document per run, deleted after 180 days | `startedAt` (TTL) |
 | `locks` | The current run's lock | `_id` |
+| `contact_messages` | Messages from the contact form, deleted after one year | `createdAt` (TTL) |
+| `contact_limits` | Messages per sender (keyed hash of the address) and in total, per hour; deleted when the hour ends | `expiresAt` (TTL) |
 
 Indexes are created automatically at the start of each run.
 
@@ -105,6 +111,7 @@ src/lib/extractors/       PDF text and table extraction
 src/lib/ocr/              Page images, line detection, OCR, resumable scan queue
 src/lib/application-guide/  How to apply: page text, extraction, checks, wording
 src/lib/eligibility/      Rules, classifier, post-to-row matching, OCR checks
+src/lib/contact/          Contact form: fields, validation, storage, limits
 src/lib/jobs/             Upsert, duplicates, expiry, public queries
 src/lib/scheduler/        Orchestrator, lock, per-job processing
 src/lib/db/               Connection and indexes
@@ -143,6 +150,7 @@ npm run dev                  # http://localhost:3000
 | `npm run dev`, `npm run build`, `npm start` | Develop, build, serve |
 | `npm run collect` | Collect now, repeating until the queue is empty |
 | `npm run collect:status` | Recent runs, verdict counts with reasons, failing jobs, lock |
+| `npm run messages` | Read the newest contact messages; `npm run messages -- --delete <id>` removes one |
 | `npm test` | All tests |
 | `npm run test:unit`, `npm run test:integration` | One group |
 | `npm run lint`, `npm run typecheck` | Static checks |

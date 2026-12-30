@@ -77,9 +77,8 @@ async function Results({ query }: { query: JobQuery }) {
   );
 }
 
-async function Filters({ query }: { query: JobQuery }) {
-  // Remount when the URL changes so the controls always show the active filters.
-  return <JobFilters key={JSON.stringify(query)} query={query} locations={await loadLocations()} />;
+async function Filters() {
+  return <JobFilters locations={await loadLocations()} />;
 }
 
 export default async function JobsPage({ searchParams }: Props) {
@@ -90,7 +89,7 @@ export default async function JobsPage({ searchParams }: Props) {
       <p className="mt-1 text-muted">সর্বোচ্চ এইচএসসি যোগ্যতায় আবেদন করা যায়, এমন চলমান পদ।</p>
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[18rem_1fr]">
         <Suspense fallback={<div className="h-96 rounded-xl border border-line bg-card" aria-hidden="true" />}>
-          <Filters query={query} />
+          <Filters />
         </Suspense>
         <div className="min-w-0">
           <Suspense key={JSON.stringify(query)} fallback={<JobListSkeleton />}>

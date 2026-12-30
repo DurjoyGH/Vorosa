@@ -48,6 +48,7 @@
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "collect": "tsx --env-file-if-exists=.env.local scripts/collect.ts",
-    "collect:status": "tsx --env-file-if-exists=.env.local scripts/status.ts"
+    "collect:status": "tsx --env-file-if-exists=.env.local scripts/status.ts",
+    "messages": "tsx --env-file-if-exists=.env.local scripts/messages.ts"
   }
 }
