@@ -6,7 +6,7 @@ import Form from "next/form";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import heroPicture from "@/assets/hero-student.jpg";
+import heroPicture from "@/assets/hero.jpg";
 import memorialPicture from "@/assets/memorial.jpg";
 import { ExternalLink } from "@/components/external-link";
 import { FaqList } from "@/components/faq-list";
@@ -45,11 +45,11 @@ export function Hero() {
     <section className="on-dark relative flex min-h-[calc(100svh-4.5rem-1px)] flex-col overflow-hidden bg-brand-deep text-white">
       {/* On phones it comes first and takes the space the text leaves; behind the text where there is room beside it. */}
       <div className="relative min-h-60 grow overflow-hidden sm:min-h-80 wide:absolute wide:inset-0">
-        <Drift className="absolute inset-0">
-          <Image src={heroPicture} alt="" fill preload fetchPriority="high" sizes="(min-width: 64rem) 140vw, 250vw" className="animate-settle object-cover object-[82%_30%] wide:object-[62%_20%] xl:wide:object-[68%_20%]" />
+        <Drift className="absolute inset-0 wide:left-[14%]">
+          <Image src={heroPicture} alt="" fill preload fetchPriority="high" sizes="(min-width: 64rem) 110vw, 170vw" className="animate-settle object-cover object-[100%_40%] wide:object-[100%_35%]" />
         </Drift>
-        {/* Outside the moving picture, so that its edge always melts into the green. */}
-        <div className="absolute inset-0 bg-linear-to-t from-brand-deep to-transparent to-25% wide:bg-linear-to-r wide:from-brand-deep wide:via-brand-deep/75 wide:via-42% wide:to-60%" />
+        {/* Outside the moving picture, so that its edge always melts into the green. Solid as far as the picture is moved aside for the search box. */}
+        <div className="absolute inset-0 bg-linear-to-t from-brand-deep to-transparent to-25% wide:bg-linear-to-r wide:from-brand-deep wide:from-15% wide:via-brand-deep/65 wide:via-42% wide:to-60%" />
       </div>
       <div className="shell relative z-10 flex flex-col justify-center pt-3 pb-6 sm:pt-5 sm:pb-10 wide:grow wide:py-16">
         <h1 className="text-4xl leading-[1.2] font-bold sm:text-5xl wide:text-[clamp(3rem,4.6vw,5.5rem)]">
